@@ -12,7 +12,8 @@ format:
 source("project_vars.R", local = TRUE)
 ```
 
-# This run is for project `r project_ID`, AKA `r proj_name`
+# Project ID: `r project_ID`
+# Project Name: `r proj_name`
 
 ```{r, include = F}
 # List of required packages
@@ -51,8 +52,11 @@ if (length(missing_packages)>0) {
 lapply(required_packages, require, character.only = TRUE)
 ```
 
-```{r, include = F}
-# Create necessary folders if they don't already exist
+# Setup
+
+## Create necessary folders if they don't already exist
+```{r}
+
 if (!dir.exists("../../areas")) {
   dir.create("../../areas")
 }
@@ -80,13 +84,15 @@ if (!dir.exists("TRIAADS/gigafire-randig-calfire-treemap/data/base_data")) {
 if (!dir.exists("TRIAADS/gigafire-randig-calfire-treemap/data/randig_inputs")) {
   dir.create("TRIAADS/gigafire-randig-calfire-treemap/data/randig_inputs")
 }
+if (!dir.exists("../../graphs")) {
+  dir.create("../../graphs")
+}
 
-if (!dir.exists("TRIAADS/gigafire-randig-calfire-treemap/data/randig_outputs")) {
-  dir.create("TRIAADS/gigafire-randig-calfire-treemap/data/randig_outputs")
+fvs_output_proj <- paste0("../../FVS_Output/", project_ID)
+if (!dir.exists(fvs_output_proj)) {
+  dir.create(fvs_output_proj)
 }
 ```
-
-# Setup
 
 ### Load FVS variants map
 ```{r}
@@ -326,7 +332,7 @@ fuel_pest_tcns <- unique(fuel_pest_tcns)
 all_tobj <- all_tobj[!duplicated(paste(names(all_tobj), all_tobj))]
 ```
 
-## OPTIONAL STEP: Combine shapefiles according to `combine_tcns` and `combine_tcns_2` vars
+ ## OPTIONAL STEP: Combine shapefiles according to `combine_tcns` and `combine_tcns_2` vars
 If `combine_tcns <- c()` and `combine_tcns_2 <- c()` in `project_vars.R`, then this step is skipped.
 ```{r}
 if(length(combine_tcns)>0){
@@ -1088,10 +1094,15 @@ for (i in seq_along(map_list2)) {
 ```
 
 ```{r}
+variant_fig
+```
+
+## FVS Variant  selection is/are `r unique(combined_shp$FVSVariant)`
+
+```{r}
 plot_all
+
 flextable(areas_table)
 ```
 
 ## Note: If treatment type is Reforestation, run the full QM regardless of what the table says in the "QM calculations?" column.
-
-## FVS Variant  selection is/are `r unique(combined_shp$FVSVariant)`

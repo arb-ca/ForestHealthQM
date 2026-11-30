@@ -331,7 +331,7 @@ the the bottom of the Script 1 rendered html.
   - If the treatment requires impact area analysis, go to
     `Upload Impact Area Shapefile` and upload the zipped folder in
     `triaads_input/` with your project ID, TCN, and “IA” in the title.
-- Set the Extent Expansion to 50%
+- Set the Extent Expansion to 25%
 - Hit Prepare Data
 - Move to the second tab.
 - Hit Browse under `Upload FVS Data Files`
@@ -687,11 +687,9 @@ FVS is run in both the easement scenario and the baseline
 
 - Populate the green cells with project information.
 
-### 3. Configure Scripts 1, 2, and 3
+### 3. Configure `project_vars.R`
 
-- Customize the file paths and End of Project year in Scripts 1, 2, and
-  3 from the [ForestHealthQM GitHub
-  repository](https://github.com/arb-ca/ForestHealthQM/R-code)
+- Customize the file paths and End of Project year
 
 ### 4. Run Scripts 1 and 2
 
@@ -729,12 +727,14 @@ FVS is run in both the easement scenario and the baseline
 7.  Rename as PRFC (Project Forest Conservation), set MgmtID to
     **PRFC**, then Run
 8.  Download FVS outputs in the View Outputs tab
-    - Under Load, select both runs and then select FVS_Carbon and move
-      to Explore
+    - Under Load, select FVS_Carbon and move to Explore
       - Select all stands and all years
       - Select MgmtID, StandID, Year, Aboveground_Total_Live,
         Belowground_Live, and Total_Removed_Carbon
-      - Download
+      - Save as: `FVS_Output/ProjectID/ProjectID` + TCN +
+        `_treatment_carbon`
+        - Example:
+          `FVS_Output/8GG24601/8GG24601_1.4_treatment_carbon.xlsx`
 
 ### 6. Run FVS simulations for the baseline scenario (Forest Management Easements only)
 
@@ -746,15 +746,19 @@ FVS is run in both the easement scenario and the baseline
     no easement is placed on the parcel. Refer to FVS documentation to
     find the keywords that best represent your location.
   - Rename MgmtID to **NPFC** and Run
+  - Download outputs as described above
+    - Save the file as: `FVS_Output/ProjectID/ProjectID` + TCN +
+      `_treatment_carbon`
+      - Example:
+        `FVS_Output/8GG24601/8GG24601_1.4_treatment_carbon.xlsx`
 
-### 7. Configure and run Script 3
+### 7. Run Script 8
 
-- Configure Script 3 for each of the FVS output files
-  - Replace the file paths and directory locations at the start of the
-    script to match the FVS output
-  - Adjust `area_ac` to match your planned conservation easement acreage
+- First modify `treatment_vars.R`
   - Set `end_yr` to match End of Project in the Calculator Tool
-- Run Script 3
+  - Ignore `type` and `area_ac.` Those parameters are not used for
+    conservation projects
+- Run Script 8 for each of the FVS output files
 
 ### 8. Fill in the remainder of the Excel Calculator Tool
 

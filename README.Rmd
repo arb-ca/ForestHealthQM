@@ -18,7 +18,7 @@ Please contact [ForestQM\@arb.ca.gov](mailto:ForestQM@arb.ca.gov){.email} with q
 First, download the below items according to your project type.
 
 | Data or Software | Restoration | Pest Management | Fuel Reduction | Conservation | Biomass Utilization |
-|------------|:----------:|:----------:|:----------:|:----------:|:----------:|
+|----|:--:|:--:|:--:|:--:|:--:|
 | [Forest Restoration & Management Calculator Tool](https://gcc02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fww2.arb.ca.gov%2Fsites%2Fdefault%2Ffiles%2Fauction-proceeds%2FFRM_Calculator_Tool25-26%2520Final%2520Revised%2520Apr14.xlsx&data=05%7C02%7CCarmen.Tubbesing%40arb.ca.gov%7Cf79c4c053fa942e8780408de9b04b26a%7C9de5aaee778840b1a438c0ccc98c87cc%7C0%7C0%7C639118641672841471%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=HevUDQn9fXEbmzVA1pppavKzCw412bu1ywbUiaIMfnQ%3D&reserved=0) | X | X | X | X | X |
 | [Code repository from GitHub](https://github.com/arb-ca/ForestHealthQM) | X | X | X |  |  |
 | [FVS software](https://www.fs.usda.gov/fvs/software/complete.php) | X | X | X | X |  |
@@ -36,7 +36,7 @@ First, download the below items according to your project type.
 Use these selections in FVS when instructed in the procedures below.
 
 | Location in FVS GUI | Parameter or Keyword | Value |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | Simulate<br> ⤷ Time | Common starting year | Year in which treatment, planting, or easement will take place |
 | Simulate<br> ⤷ Time | Common ending year | End of Project (as shown in Calculator Tool) **+ 1** |
 | Simulate<br> ⤷ Time | Growth and reporting interval (years) | 5 |
@@ -231,7 +231,7 @@ Note: This is only necessary for TCNs that Script 1 identified as needing impact
 - The Shiny app will appear. Under `Upload Treatment Shapefile`, navigate to `triaads_input/` and find the zipped folder with your project ID and TCN.
 - If the treatment will not have impact area analysis, as identified in Script 1, uncheck the box "Include Impact Area Analysis".
   - If the treatment requires impact area analysis, go to `Upload Impact Area Shapefile` and upload the zipped folder in `triaads_input/` with your project ID, TCN, and "IA" in the title.
-- Set the Extent Expansion to 50%
+- Set the Extent Expansion to 25%
 - Hit Prepare Data
 - Move to the second tab.
 - Hit Browse under `Upload FVS Data Files`
@@ -284,7 +284,7 @@ If a project includes only site preparation or only planting, the Reforestation 
 
 - Populate the green cells with project information.
 
-### 3. Configure `project_vars.R` 
+### 3. Configure `project_vars.R`
 
 - Replace the `trt_dir`file path for where your shapefile(s) is/are located
 - Set the TreeMap vintage in Script 1 based on the year of your treatments
@@ -356,7 +356,7 @@ If a project includes only site preparation or only planting, the Reforestation 
 - Set `type` to `TA`
 - Set `area_ac` to the acreage that will be planted
 
-### 7. Run Script 5 
+### 7. Run Script 5
 
 - Script 5 is run once per FVS output file.
 - Each time you render Script 5, rename the resulting html file with the TCN
@@ -487,9 +487,9 @@ There are two types of Forest Conservation projects: Avoided Conversion Easement
 
 - Populate the green cells with project information.
 
-### 3. Configure Scripts 1, 2, and 3
+### 3. Configure `project_vars.R`
 
-- Customize the file paths and End of Project year in Scripts 1, 2, and 3 from the [ForestHealthQM GitHub repository](https://github.com/arb-ca/ForestHealthQM/R-code)
+- Customize the file paths and End of Project year
 
 ### 4. Run Scripts 1 and 2
 
@@ -513,10 +513,11 @@ There are two types of Forest Conservation projects: Avoided Conversion Easement
     - The FVS keywords used in this step depend on the specifics of the parcel and should reflect the most likely forest management practices over the entire project duration if an easement is placed on the parcel. Refer to FVS documentation to find the keywords that best represent your project. If the project is an Avoided Conversion Easement and no forest management is planned, no additional keywords are needed.
 7.  Rename as PRFC (Project Forest Conservation), set MgmtID to **PRFC**, then Run
 8.  Download FVS outputs in the View Outputs tab
-    - Under Load, select both runs and then select FVS_Carbon and move to Explore
+    - Under Load, select FVS_Carbon and move to Explore
       - Select all stands and all years
       - Select MgmtID, StandID, Year, Aboveground_Total_Live, Belowground_Live, and Total_Removed_Carbon
-      - Download
+      - Save as: `FVS_Output/ProjectID/ProjectID` + TCN + `_treatment_carbon`
+        - Example: `FVS_Output/8GG24601/8GG24601_1.4_treatment_carbon.xlsx`
 
 ### 6. Run FVS simulations for the baseline scenario (Forest Management Easements only)
 
@@ -524,14 +525,16 @@ There are two types of Forest Conservation projects: Avoided Conversion Easement
   - Duplicate the PRFC run and rename as **NPFC**
   - Add management keywords that reflect the most likely forest management activities throughout the 50--80-year project duration if no easement is placed on the parcel. Refer to FVS documentation to find the keywords that best represent your location.
   - Rename MgmtID to **NPFC** and Run
+  - Download outputs as described above
+    - Save the file as: `FVS_Output/ProjectID/ProjectID` + TCN + `_treatment_carbon`
+      - Example: `FVS_Output/8GG24601/8GG24601_1.4_treatment_carbon.xlsx`
 
-### 7. Configure and run Script 3
+### 7. Run Script 8
 
-- Configure Script 3 for each of the FVS output files
-  - Replace the file paths and directory locations at the start of the script to match the FVS output
-  - Adjust `area_ac` to match your planned conservation easement acreage
+- First modify `treatment_vars.R`
   - Set `end_yr` to match End of Project in the Calculator Tool
-- Run Script 3
+  - Ignore `type` and `area_ac.` Those parameters are not used for conservation projects
+- Run Script 8 for each of the FVS output files
 
 ### 8. Fill in the remainder of the Excel Calculator Tool
 

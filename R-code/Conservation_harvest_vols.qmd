@@ -1,0 +1,83 @@
+---
+title: "Volume_checks"
+format: html
+editor: visual
+---
+
+```{r, include = F}
+require(tidyverse)
+require(readxl)
+```
+
+```{r, include = F}
+source("project_vars.R", local = TRUE)
+```
+
+```{r, include = F}
+source("treatment_vars.R", local = TRUE)
+```
+
+Load FVS outputs
+
+```{r}
+df <- read_excel(r"(C:\Users\ctubbesi\OneDrive - California Air Resources Board\Documents\CCI\QMs\Forest Health QM\QM Runs 2026\Forest Legacy\8GA20704\check_vols.xlsx)")
+```
+
+```{r}
+areas_file <- paste(project_ID, TCN, "areas", sep = "_")
+areas_file <- paste0(temp_dir, "/", areas_file, ".xlsx")
+areas <- read_excel(areas_file)
+```
+
+```{r}
+areas <- areas %>% 
+  filter(TM_ID > 0) %>% 
+  mutate(Stand_ID = as.character(TM_ID))
+```
+
+```{r}
+df <- df |> 
+  filter(RmvCode %in% c(0,1)) |> # Removal code 1 = volume prior to harvest; Removal code 2 = volume after harvest
+  select(StandID, Year, TCuFt)
+```
+
+```{r}
+df <- left_join(df, areas, join_by(StandID==Stand_ID))
+df |> filter(Year==2020)
+```
+
+```{r}
+df_sums <- df |> 
+  mutate(vol = area_ac*TCuFt) |> 
+  group_by(Year) |> 
+  summarize(vol_sum = sum(TCuFt)) |> 
+  ungroup()
+ggplot(df_sums)+
+  geom_point(aes(x = Year, y = vol_sum))+
+  geom_line(aes(x = Year, y = vol_sum, group = 1))+
+  ylim(0, max(df_sums$vol_sum))
+```
+
+```{r}
+high <- df_sums |> filter(Year=="2028") |> select(vol_sum) 
+drop <- high - df_sums |> filter(Year=="2033") |> select(vol_sum)
+drop_perc <- drop/high
+drop_perc
+```
+
+
+```{r}
+high <- df_sums |> filter(Year=="2053") |> select(vol_sum) 
+drop <- high - df_sums |> filter(Year=="2058") |> select(vol_sum)
+drop_perc <- drop/high
+drop_perc
+```
+
+
+```{r}
+high <- df_sums |> filter(Year=="2078") |> select(vol_sum) 
+drop <- high - df_sums |> filter(Year=="2083") |> select(vol_sum)
+drop_perc <- drop/high
+drop_perc
+```
+
